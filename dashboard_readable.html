@@ -1,0 +1,1301 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Information Cascades in Markets – Dashboard</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+      :root {
+        --bg: #eef0f6;
+        --card: #fff;
+        --tx: #474954;
+        --mu: #6e7080;
+        --bd: #d6dae8;
+        --a: #7284a8;
+        --b: #9e788f;
+        --c: #3bbcb9;
+        --d: #a9b3ce;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #2b2c34;
+          --card: #3a3c48;
+          --tx: #eef0f6;
+          --mu: #b4b8c8;
+          --bd: #51546a;
+          --a: #a9b3ce;
+          --b: #c79cb5;
+          --c: #7cdedc;
+          --d: #7284a8;
+        }
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--tx);
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          Segoe UI,
+          sans-serif;
+      }
+      header {
+        padding: 22px 20px 8px;
+        max-width: 1100px;
+        margin: auto;
+      }
+      h1 {
+        font-size: 22px;
+        margin: 0 0 4px;
+      }
+      header p {
+        color: var(--mu);
+        margin: 0;
+      }
+      nav {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        max-width: 1100px;
+        margin: 12px auto;
+        padding: 0 20px;
+      }
+      nav button {
+        border: 1px solid var(--bd);
+        background: var(--card);
+        color: var(--tx);
+        padding: 7px 14px;
+        border-radius: 999px;
+        cursor: pointer;
+        white-space: nowrap;
+        font: inherit;
+      }
+      nav button.on {
+        background: var(--a);
+        color: #fff;
+        border-color: var(--a);
+      }
+      main {
+        max-width: 1100px;
+        margin: auto;
+        padding: 0 20px 40px;
+      }
+      section {
+        display: none;
+      }
+      section.on {
+        display: block;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 14px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 12px;
+      }
+      .kpi b {
+        display: block;
+        font-size: 26px;
+      }
+      .kpi span {
+        color: var(--mu);
+        font-size: 13px;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0 0 6px;
+      }
+      h3 {
+        font-size: 14px;
+        margin: 0 0 4px;
+      }
+      .mu {
+        color: var(--mu);
+        font-size: 13px;
+      }
+      select,
+      input[type="range"] {
+        font: inherit;
+        color: var(--tx);
+        background: var(--card);
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        padding: 5px 8px;
+      }
+      .ctl {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .ctl label {
+        font-size: 13px;
+        color: var(--mu);
+      }
+      .cv {
+        position: relative;
+        height: 300px;
+      }
+      .tw {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 13px;
+      }
+      th,
+      td {
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--bd);
+        text-align: right;
+        white-space: nowrap;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      .ok {
+        color: var(--c);
+        font-weight: 600;
+      }
+      .no {
+        color: var(--mu);
+      }
+      button.go {
+        background: var(--a);
+        color: #fff;
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 14px;
+        cursor: pointer;
+        font: inherit;
+      }
+      #seq {
+        display: flex;
+        gap: 2px;
+        align-items: flex-end;
+        height: 70px;
+        overflow-x: auto;
+      }
+      #seq i {
+        flex: 1 0 8px;
+        border-radius: 2px;
+      }
+
+      header {
+        max-width: none;
+        margin: 0;
+        padding: 34px 20px 26px;
+        background: linear-gradient(135deg, #474954, #7284a8 60%, #9e788f);
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+      }
+      header > div {
+        max-width: 1100px;
+        margin: auto;
+        position: relative;
+      }
+      header p {
+        color: #e6e9f3;
+      }
+      h1 {
+        font-size: 30px;
+        letter-spacing: -0.5px;
+      }
+      #hero {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0.9;
+      }
+      .card {
+        border-radius: 18px;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+        box-shadow: 0 2px 0 var(--bd);
+      }
+      .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(71, 73, 84, 0.15);
+      }
+      nav button {
+        font-weight: 600;
+        transition: transform 0.15s;
+      }
+      nav button:hover {
+        transform: scale(1.07) rotate(-1deg);
+      }
+      nav button.on {
+        background: var(--b);
+      }
+      .kpi b {
+        font-size: 34px;
+        color: var(--b);
+      }
+      h2 {
+        font-size: 19px;
+      }
+      .go {
+        border-radius: 999px !important;
+        font-weight: 700;
+        background: var(--b) !important;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 10px 0;
+      }
+      .chip {
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-weight: 700;
+        color: #2b2c34;
+        animation: pop 0.3s both;
+      }
+      @keyframes pop {
+        from {
+          transform: scale(0);
+        }
+        to {
+          transform: scale(1);
+        }
+      }
+      .buy {
+        background: var(--c);
+      }
+      .sell {
+        background: var(--d);
+      }
+      .you {
+        background: var(--b);
+        color: #fff;
+      }
+      .big {
+        font-size: 44px;
+        text-align: center;
+      }
+      .sig {
+        font-size: 20px;
+        font-weight: 700;
+        text-align: center;
+        padding: 10px;
+      }
+      .pb {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+      }
+      .pb button {
+        font-size: 18px;
+        padding: 12px 26px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <canvas id="hero"></canvas>
+      <div>
+        <h1>🐑 Follow the Crowd… or Your Gut?</h1>
+        <p>
+          When do markets herd, and when does the crowd get it wrong? Explore
+          1,000-run simulations, stress tests and a real-life frenzy — then play
+          it yourself.
+        </p>
+      </div>
+    </header>
+    <nav id="nav"></nav>
+    <main>
+      <section id="overview">
+        <div class="grid" id="kpis"></div>
+        <div class="card">
+          <h2>🏆 The four rounds: who wins?</h2>
+          <div class="tw" id="score"></div>
+          <p class="mu">
+            Differences in percentage points vs. the baseline; “Sig.” =
+            significant at 5% after Holm correction.
+          </p>
+        </div>
+      </section>
+      <section id="play">
+        <div class="card">
+          <h2>🎮 Be the investor</h2>
+          <p class="mu">
+            The asset is either worth more (👍 buy) or less (👎 sell) than its
+            price. Each trader ahead of you got a noisy signal (70% right) and
+            acted. You get your own signal. Do you trust your gut or follow the
+            crowd? 10 rounds.
+          </p>
+          <div class="kpi" style="text-align: center">
+            <span
+              >Round
+              <b style="display: inline; font-size: 20px" id="g_r">1</b>/10 ·
+              Score <b style="display: inline; font-size: 20px" id="g_s">0</b> ·
+              Streak 🔥<b style="display: inline; font-size: 20px" id="g_k"
+                >0</b
+              ></span
+            >
+          </div>
+          <div class="mu">Traders before you:</div>
+          <div class="chips" id="g_c"></div>
+          <div class="sig" id="g_sig"></div>
+          <div class="pb">
+            <button class="go" id="g_b">👍 Buy</button
+            ><button class="go" id="g_l">👎 Sell</button>
+          </div>
+          <div class="sig" id="g_m"></div>
+        </div>
+      </section>
+      <section id="explore">
+        <div class="card">
+          <div class="ctl">
+            <label
+              >Experiment
+              <select id="ex"></select></label
+            ><label
+              >Metric
+              <select id="em"></select
+            ></label>
+          </div>
+          <div class="cv"><canvas id="c1"></canvas></div>
+        </div>
+        <div class="card">
+          <h2>Paired statistical tests</h2>
+          <div class="tw" id="st"></div>
+        </div>
+      </section>
+      <section id="risk">
+        <div class="card">
+          <div class="ctl">
+            <label
+              >Experiment
+              <select id="rx"></select></label
+            ><label
+              >Metric
+              <select id="rm"></select
+            ></label>
+          </div>
+          <div class="cv"><canvas id="c2"></canvas></div>
+        </div>
+        <div class="card"><div class="tw" id="rt"></div></div>
+      </section>
+      <section id="robust">
+        <div class="card">
+          <div class="ctl">
+            <label
+              >Parameter sweep
+              <select id="bx"></select></label
+            ><label
+              >Metric
+              <select id="bm"></select
+            ></label>
+          </div>
+          <div class="cv"><canvas id="c3"></canvas></div>
+        </div>
+      </section>
+      <section id="price">
+        <div class="card">
+          <h2>Price feedback trajectories</h2>
+          <p class="mu">
+            Market price after each sequential trade (true value 80, starting
+            price 100) at different price-impact levels.
+          </p>
+          <div class="cv"><canvas id="c4"></canvas></div>
+        </div>
+      </section>
+      <section id="hist">
+        <div class="card">
+          <div class="ctl">
+            <label
+              >Metric
+              <select id="hm"></select
+            ></label>
+          </div>
+          <div class="cv"><canvas id="c5"></canvas></div>
+        </div>
+        <div class="card"><div class="tw" id="ht"></div></div>
+      </section>
+      <section id="sim">
+        <div class="card">
+          <h2>Live cascade simulator</h2>
+          <p class="mu">
+            Runs the original Python market model. Adjust investor strategies,
+            private information, social influence, trading thresholds and price
+            impact. Each run simulates one market.
+          </p>
+          <div class="ctl">
+            <label
+              >Strategy
+              <select id="s_st">
+                <option value="bayesian">Bayesian</option>
+                <option value="independent">Independent</option>
+                <option value="herd">Herd (α)</option>
+              </select></label
+            >
+            <label
+              >Investors
+              <input id="s_n" type="range" min="5" max="200" value="100" /><b
+                id="v_n"
+                >100</b
+              ></label
+            >
+            <label
+              >Signal accuracy
+              <input
+                id="s_p"
+                type="range"
+                min="0.55"
+                max="0.95"
+                step="0.01"
+                value="0.7"
+              /><b id="v_p">0.70</b></label
+            >
+            <label
+              >Informed share
+              <input
+                id="s_i"
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value="0"
+              /><b id="v_i">0.00</b></label
+            >
+            <label
+              >Herd α
+              <input
+                id="s_a"
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value="0.5"
+              /><b id="v_a">0.50</b></label
+            >
+            <label
+              >Price impact
+              <input
+                id="s_m"
+                type="range"
+                min="0"
+                max="0.02"
+                step="0.001"
+                value="0.005"
+              /><b id="v_m">0.005</b></label
+            >
+            <label>Informed signal accuracy
+              <input id="s_ip" type="range" min="0.55" max="0.99" step="0.01" value="0.90" />
+              <b id="v_ip">0.90</b>
+            </label>
+            <label>Trading threshold
+              <input id="s_t" type="range" min="0" max="0.05" step="0.005" value="0.02" />
+              <b id="v_t">0.020</b>
+            </label>
+            <button class="go" id="run">Run simulation</button>
+          </div>
+          <div class="mu">
+            Green: buy. Orange: sell. Grey: hold. Taller bars indicate correct
+            decisions. Faded bars indicate cascade participation.
+          </div>
+          <div id="seq"></div>
+          <p class="mu" id="simStatus" role="status">Adjust parameters and click Run simulation.</p>
+          <div class="grid" id="simk" style="margin-top: 12px"></div>
+        </div>
+      </section>
+    </main>
+    <script>
+      // ---- DATA: summary tables exported from the simulation results ----
+const D = {
+  "comp": [
+    {"experiment": "asymmetric_information", "configuration": "informed_0", "decision_accuracy": 0.79293, "trade_accuracy": 0.92245, "cascade_rate": 0.35142, "incorrect_cascade_rate": 0.03497, "information_revelation_rate": 0.1453, "mean_absolute_mispricing": 0.07824, "final_mispricing": 0.02589, "total_profit_loss": 395.55097, "belief_in_true_state": 0.97756},
+    {"experiment": "asymmetric_information", "configuration": "informed_0.1", "decision_accuracy": 0.94796, "trade_accuracy": 0.95131, "cascade_rate": 0.35862, "incorrect_cascade_rate": 0.01943, "information_revelation_rate": 0.07796, "mean_absolute_mispricing": 0.06772, "final_mispricing": 0.02092, "total_profit_loss": 402.62879, "belief_in_true_state": 0.99215},
+    {"experiment": "asymmetric_information", "configuration": "informed_0.25", "decision_accuracy": 0.97364, "trade_accuracy": 0.97035, "cascade_rate": 0.352, "incorrect_cascade_rate": 0.01091, "information_revelation_rate": 0.05991, "mean_absolute_mispricing": 0.06155, "final_mispricing": 0.01856, "total_profit_loss": 409.23558, "belief_in_true_state": 0.99822},
+    {"experiment": "asymmetric_information", "configuration": "informed_0.5", "decision_accuracy": 0.98294, "trade_accuracy": 0.98037, "cascade_rate": 0.34621, "incorrect_cascade_rate": 0.00685, "information_revelation_rate": 0.05292, "mean_absolute_mispricing": 0.0585, "final_mispricing": 0.01796, "total_profit_loss": 410.42598, "belief_in_true_state": 0.99901},
+    {"experiment": "asymmetric_information", "configuration": "informed_0.75", "decision_accuracy": 0.9859, "trade_accuracy": 0.98555, "cascade_rate": 0.34408, "incorrect_cascade_rate": 0.00596, "information_revelation_rate": 0.04905, "mean_absolute_mispricing": 0.05747, "final_mispricing": 0.01809, "total_profit_loss": 408.81214, "belief_in_true_state": 0.99834},
+    {"experiment": "asymmetric_information", "configuration": "informed_1", "decision_accuracy": 0.98859, "trade_accuracy": 0.99113, "cascade_rate": 0.34012, "incorrect_cascade_rate": 0.00467, "information_revelation_rate": 0.0496, "mean_absolute_mispricing": 0.05655, "final_mispricing": 0.01777, "total_profit_loss": 410.30528, "belief_in_true_state": 0.99973},
+    {"experiment": "market_liquidity", "configuration": "price_impact_0", "decision_accuracy": 0.85025, "trade_accuracy": 0.85617, "cascade_rate": 0.96628, "incorrect_cascade_rate": 0.13644, "information_revelation_rate": 0.03372, "mean_absolute_mispricing": 0.21025, "final_mispricing": 0.21025, "total_profit_loss": 1414.72, "belief_in_true_state": 0.74759},
+    {"experiment": "market_liquidity", "configuration": "price_impact_0.001", "decision_accuracy": 0.86257, "trade_accuracy": 0.87267, "cascade_rate": 0.94313, "incorrect_cascade_rate": 0.1155, "information_revelation_rate": 0.05687, "mean_absolute_mispricing": 0.17285, "final_mispricing": 0.13327, "total_profit_loss": 1052.40976, "belief_in_true_state": 0.84106},
+    {"experiment": "market_liquidity", "configuration": "price_impact_0.005", "decision_accuracy": 0.79293, "trade_accuracy": 0.92245, "cascade_rate": 0.35142, "incorrect_cascade_rate": 0.03497, "information_revelation_rate": 0.1453, "mean_absolute_mispricing": 0.07824, "final_mispricing": 0.02589, "total_profit_loss": 395.55097, "belief_in_true_state": 0.97756},
+    {"experiment": "market_liquidity", "configuration": "price_impact_0.01", "decision_accuracy": 0.60928, "trade_accuracy": 0.90664, "cascade_rate": 0.14809, "incorrect_cascade_rate": 0.01627, "information_revelation_rate": 0.13548, "mean_absolute_mispricing": 0.05369, "final_mispricing": 0.0213, "total_profit_loss": 206.18974, "belief_in_true_state": 0.97832},
+    {"experiment": "market_liquidity", "configuration": "price_impact_0.02", "decision_accuracy": 0.24386, "trade_accuracy": 0.87453, "cascade_rate": 0.04576, "incorrect_cascade_rate": 0.00528, "information_revelation_rate": 0.10937, "mean_absolute_mispricing": 0.04583, "final_mispricing": 0.02877, "total_profit_loss": 104.4994, "belief_in_true_state": 0.9552},
+    {"experiment": "social_influence", "configuration": "alpha_0", "decision_accuracy": 0.41422, "trade_accuracy": 0.58457, "cascade_rate": 0.0, "incorrect_cascade_rate": 0.0, "information_revelation_rate": 1.0, "mean_absolute_mispricing": 0.15843, "final_mispricing": 0.1483, "total_profit_loss": 218.51601, "belief_in_true_state": 0.99997},
+    {"experiment": "social_influence", "configuration": "alpha_0.25", "decision_accuracy": 0.38493, "trade_accuracy": 0.56995, "cascade_rate": 0.0, "incorrect_cascade_rate": 0.0, "information_revelation_rate": 1.0, "mean_absolute_mispricing": 0.16434, "final_mispricing": 0.16152, "total_profit_loss": 180.02979, "belief_in_true_state": 0.99997},
+    {"experiment": "social_influence", "configuration": "alpha_0.5", "decision_accuracy": 0.32876, "trade_accuracy": 0.55403, "cascade_rate": 0.07512, "incorrect_cascade_rate": 0.02282, "information_revelation_rate": 0.92488, "mean_absolute_mispricing": 0.17595, "final_mispricing": 0.17836, "total_profit_loss": 125.42642, "belief_in_true_state": 0.99997},
+    {"experiment": "social_influence", "configuration": "alpha_0.75", "decision_accuracy": 0.26253, "trade_accuracy": 0.63572, "cascade_rate": 0.21536, "incorrect_cascade_rate": 0.06541, "information_revelation_rate": 0.47015, "mean_absolute_mispricing": 0.16358, "final_mispricing": 0.16775, "total_profit_loss": 88.18398, "belief_in_true_state": 0.96731},
+    {"experiment": "social_influence", "configuration": "alpha_1", "decision_accuracy": 0.695, "trade_accuracy": 0.695, "cascade_rate": 0.36096, "incorrect_cascade_rate": 0.10936, "information_revelation_rate": 0.01, "mean_absolute_mispricing": 0.14871, "final_mispricing": 0.13449, "total_profit_loss": -40.26283, "belief_in_true_state": 0.578},
+    {"experiment": "strategy_comparison", "configuration": "bayesian", "decision_accuracy": 0.79293, "trade_accuracy": 0.92245, "cascade_rate": 0.35142, "incorrect_cascade_rate": 0.03497, "information_revelation_rate": 0.1453, "mean_absolute_mispricing": 0.07824, "final_mispricing": 0.02589, "total_profit_loss": 395.55097, "belief_in_true_state": 0.97756},
+    {"experiment": "strategy_comparison", "configuration": "herd", "decision_accuracy": 0.32876, "trade_accuracy": 0.55403, "cascade_rate": 0.07512, "incorrect_cascade_rate": 0.02282, "information_revelation_rate": 0.92488, "mean_absolute_mispricing": 0.17595, "final_mispricing": 0.17836, "total_profit_loss": 125.42642, "belief_in_true_state": 0.99997},
+    {"experiment": "strategy_comparison", "configuration": "independent", "decision_accuracy": 0.41422, "trade_accuracy": 0.58457, "cascade_rate": 0.0, "incorrect_cascade_rate": 0.0, "information_revelation_rate": 1.0, "mean_absolute_mispricing": 0.15843, "final_mispricing": 0.1483, "total_profit_loss": 218.51601, "belief_in_true_state": 0.99997}
+  ],
+  "stats": [
+    {"hypothesis": "H1", "configuration_a": "bayesian", "configuration_b": "independent", "metric": "decision_accuracy", "difference_pp": 37.871, "ci_lower_pp": 36.289, "ci_upper_pp": 39.453, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H1", "configuration_a": "bayesian", "configuration_b": "independent", "metric": "incorrect_cascade_rate", "difference_pp": 3.497, "ci_lower_pp": 2.99529, "ci_upper_pp": 3.99871, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H1", "configuration_a": "bayesian", "configuration_b": "independent", "metric": "information_revelation_rate", "difference_pp": -85.47, "ci_lower_pp": -85.8738, "ci_upper_pp": -85.0662, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H1", "configuration_a": "bayesian", "configuration_b": "independent", "metric": "final_mispricing", "difference_pp": -12.24117, "ci_lower_pp": -12.52415, "ci_upper_pp": -11.95818, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H1", "configuration_a": "bayesian", "configuration_b": "herd", "metric": "decision_accuracy", "difference_pp": 46.417, "ci_lower_pp": 44.82844, "ci_upper_pp": 48.00556, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H1", "configuration_a": "bayesian", "configuration_b": "herd", "metric": "incorrect_cascade_rate", "difference_pp": 1.215, "ci_lower_pp": 0.73288, "ci_upper_pp": 1.69712, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H1", "configuration_a": "bayesian", "configuration_b": "herd", "metric": "information_revelation_rate", "difference_pp": -77.958, "ci_lower_pp": -78.36342, "ci_upper_pp": -77.55258, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H1", "configuration_a": "bayesian", "configuration_b": "herd", "metric": "final_mispricing", "difference_pp": -15.24746, "ci_lower_pp": -15.55095, "ci_upper_pp": -14.94397, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H2", "configuration_a": "alpha_0.25", "configuration_b": "alpha_0", "metric": "decision_accuracy", "difference_pp": -2.929, "ci_lower_pp": -2.98277, "ci_upper_pp": -2.87523, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H2", "configuration_a": "alpha_0.25", "configuration_b": "alpha_0", "metric": "final_mispricing", "difference_pp": 1.32226, "ci_lower_pp": 1.30179, "ci_upper_pp": 1.34273, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H2", "configuration_a": "alpha_0.5", "configuration_b": "alpha_0", "metric": "decision_accuracy", "difference_pp": -8.546, "ci_lower_pp": -8.82536, "ci_upper_pp": -8.26664, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H2", "configuration_a": "alpha_0.5", "configuration_b": "alpha_0", "metric": "incorrect_cascade_rate", "difference_pp": 2.282, "ci_lower_pp": 2.06744, "ci_upper_pp": 2.49656, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H2", "configuration_a": "alpha_0.5", "configuration_b": "alpha_0", "metric": "information_revelation_rate", "difference_pp": -7.512, "ci_lower_pp": -7.54303, "ci_upper_pp": -7.48097, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H2", "configuration_a": "alpha_0.5", "configuration_b": "alpha_0", "metric": "final_mispricing", "difference_pp": 3.00629, "ci_lower_pp": 2.94677, "ci_upper_pp": 3.06581, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H2", "configuration_a": "alpha_0.75", "configuration_b": "alpha_0", "metric": "decision_accuracy", "difference_pp": -15.169, "ci_lower_pp": -15.96155, "ci_upper_pp": -14.37645, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H2", "configuration_a": "alpha_0.75", "configuration_b": "alpha_0", "metric": "incorrect_cascade_rate", "difference_pp": 6.541, "ci_lower_pp": 5.92582, "ci_upper_pp": 7.15618, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H2", "configuration_a": "alpha_0.75", "configuration_b": "alpha_0", "metric": "information_revelation_rate", "difference_pp": -52.985, "ci_lower_pp": -54.92453, "ci_upper_pp": -51.04547, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H2", "configuration_a": "alpha_0.75", "configuration_b": "alpha_0", "metric": "final_mispricing", "difference_pp": 1.94456, "ci_lower_pp": 1.23342, "ci_upper_pp": 2.65569, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H2", "configuration_a": "alpha_1", "configuration_b": "alpha_0", "metric": "decision_accuracy", "difference_pp": 28.078, "ci_lower_pp": 25.18011, "ci_upper_pp": 30.97589, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H2", "configuration_a": "alpha_1", "configuration_b": "alpha_0", "metric": "incorrect_cascade_rate", "difference_pp": 10.936, "ci_lower_pp": 9.90195, "ci_upper_pp": 11.97005, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H2", "configuration_a": "alpha_1", "configuration_b": "alpha_0", "metric": "information_revelation_rate", "difference_pp": -99.0, "ci_lower_pp": -99.0, "ci_upper_pp": -99.0, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H2", "configuration_a": "alpha_1", "configuration_b": "alpha_0", "metric": "final_mispricing", "difference_pp": -1.38154, "ci_lower_pp": -2.49945, "ci_upper_pp": -0.26363, "p_value": 0.01548, "holm_significant_5pct": false},
+    {"hypothesis": "H3", "configuration_a": "informed_0.1", "configuration_b": "informed_0", "metric": "decision_accuracy", "difference_pp": 15.503, "ci_lower_pp": 13.96237, "ci_upper_pp": 17.04363, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_0.1", "configuration_b": "informed_0", "metric": "regular_decision_accuracy", "difference_pp": 15.31922, "ci_lower_pp": 13.77738, "ci_upper_pp": 16.86106, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_0.1", "configuration_b": "informed_0", "metric": "incorrect_cascade_rate", "difference_pp": -1.554, "ci_lower_pp": -2.02224, "ci_upper_pp": -1.08576, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_0.1", "configuration_b": "informed_0", "metric": "information_revelation_rate", "difference_pp": -6.734, "ci_lower_pp": -7.14887, "ci_upper_pp": -6.31913, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_0.1", "configuration_b": "informed_0", "metric": "final_mispricing", "difference_pp": -0.49686, "ci_lower_pp": -0.76501, "ci_upper_pp": -0.22872, "p_value": 0.00029, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_0.25", "configuration_b": "informed_0", "metric": "decision_accuracy", "difference_pp": 18.071, "ci_lower_pp": 16.56696, "ci_upper_pp": 19.57504, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_0.25", "configuration_b": "informed_0", "metric": "regular_decision_accuracy", "difference_pp": 17.88833, "ci_lower_pp": 16.38453, "ci_upper_pp": 19.39213, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_0.25", "configuration_b": "informed_0", "metric": "incorrect_cascade_rate", "difference_pp": -2.406, "ci_lower_pp": -2.90916, "ci_upper_pp": -1.90284, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_0.25", "configuration_b": "informed_0", "metric": "information_revelation_rate", "difference_pp": -8.539, "ci_lower_pp": -8.93148, "ci_upper_pp": -8.14652, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_0.25", "configuration_b": "informed_0", "metric": "final_mispricing", "difference_pp": -0.73302, "ci_lower_pp": -0.96504, "ci_upper_pp": -0.501, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_0.5", "configuration_b": "informed_0", "metric": "decision_accuracy", "difference_pp": 19.001, "ci_lower_pp": 17.5011, "ci_upper_pp": 20.5009, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_0.5", "configuration_b": "informed_0", "metric": "regular_decision_accuracy", "difference_pp": 18.831, "ci_lower_pp": 17.32992, "ci_upper_pp": 20.33208, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_0.5", "configuration_b": "informed_0", "metric": "incorrect_cascade_rate", "difference_pp": -2.812, "ci_lower_pp": -3.30545, "ci_upper_pp": -2.31855, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_0.5", "configuration_b": "informed_0", "metric": "information_revelation_rate", "difference_pp": -9.238, "ci_lower_pp": -9.62693, "ci_upper_pp": -8.84907, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_0.5", "configuration_b": "informed_0", "metric": "final_mispricing", "difference_pp": -0.79285, "ci_lower_pp": -1.02165, "ci_upper_pp": -0.56405, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_0.75", "configuration_b": "informed_0", "metric": "decision_accuracy", "difference_pp": 19.297, "ci_lower_pp": 17.78501, "ci_upper_pp": 20.80899, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_0.75", "configuration_b": "informed_0", "metric": "regular_decision_accuracy", "difference_pp": 19.175, "ci_lower_pp": 17.65339, "ci_upper_pp": 20.69661, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_0.75", "configuration_b": "informed_0", "metric": "incorrect_cascade_rate", "difference_pp": -2.901, "ci_lower_pp": -3.39726, "ci_upper_pp": -2.40474, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_0.75", "configuration_b": "informed_0", "metric": "information_revelation_rate", "difference_pp": -9.625, "ci_lower_pp": -10.01884, "ci_upper_pp": -9.23116, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_0.75", "configuration_b": "informed_0", "metric": "final_mispricing", "difference_pp": -0.78038, "ci_lower_pp": -1.01499, "ci_upper_pp": -0.54578, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_1", "configuration_b": "informed_0", "metric": "decision_accuracy", "difference_pp": 19.566, "ci_lower_pp": 18.06827, "ci_upper_pp": 21.06373, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_1", "configuration_b": "informed_0", "metric": "incorrect_cascade_rate", "difference_pp": -3.03, "ci_lower_pp": -3.52254, "ci_upper_pp": -2.53746, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_1", "configuration_b": "informed_0", "metric": "information_revelation_rate", "difference_pp": -9.57, "ci_lower_pp": -9.96187, "ci_upper_pp": -9.17813, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H3", "configuration_a": "informed_1", "configuration_b": "informed_0", "metric": "final_mispricing", "difference_pp": -0.81175, "ci_lower_pp": -1.04016, "ci_upper_pp": -0.58334, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H4", "configuration_a": "price_impact_0.001", "configuration_b": "price_impact_0", "metric": "decision_accuracy", "difference_pp": 1.232, "ci_lower_pp": 0.45758, "ci_upper_pp": 2.00642, "p_value": 0.00185, "holm_significant_5pct": true},
+    {"hypothesis": "H4", "configuration_a": "price_impact_0.001", "configuration_b": "price_impact_0", "metric": "incorrect_cascade_rate", "difference_pp": -2.094, "ci_lower_pp": -2.86778, "ci_upper_pp": -1.32022, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H4", "configuration_a": "price_impact_0.001", "configuration_b": "price_impact_0", "metric": "information_revelation_rate", "difference_pp": 2.315, "ci_lower_pp": 2.18353, "ci_upper_pp": 2.44647, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H4", "configuration_a": "price_impact_0.001", "configuration_b": "price_impact_0", "metric": "final_mispricing", "difference_pp": -7.69819, "ci_lower_pp": -8.07016, "ci_upper_pp": -7.32622, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H4", "configuration_a": "price_impact_0.005", "configuration_b": "price_impact_0", "metric": "decision_accuracy", "difference_pp": -5.732, "ci_lower_pp": -8.08721, "ci_upper_pp": -3.37679, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H4", "configuration_a": "price_impact_0.005", "configuration_b": "price_impact_0", "metric": "incorrect_cascade_rate", "difference_pp": -10.147, "ci_lower_pp": -11.93365, "ci_upper_pp": -8.36035, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H4", "configuration_a": "price_impact_0.005", "configuration_b": "price_impact_0", "metric": "information_revelation_rate", "difference_pp": 11.158, "ci_lower_pp": 10.76951, "ci_upper_pp": 11.54649, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H4", "configuration_a": "price_impact_0.005", "configuration_b": "price_impact_0", "metric": "final_mispricing", "difference_pp": -18.43607, "ci_lower_pp": -18.77346, "ci_upper_pp": -18.09868, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H4", "configuration_a": "price_impact_0.01", "configuration_b": "price_impact_0", "metric": "decision_accuracy", "difference_pp": -24.097, "ci_lower_pp": -27.16151, "ci_upper_pp": -21.03249, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H4", "configuration_a": "price_impact_0.01", "configuration_b": "price_impact_0", "metric": "incorrect_cascade_rate", "difference_pp": -12.017, "ci_lower_pp": -13.97563, "ci_upper_pp": -10.05837, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H4", "configuration_a": "price_impact_0.01", "configuration_b": "price_impact_0", "metric": "information_revelation_rate", "difference_pp": 10.176, "ci_lower_pp": 9.74688, "ci_upper_pp": 10.60512, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H4", "configuration_a": "price_impact_0.01", "configuration_b": "price_impact_0", "metric": "final_mispricing", "difference_pp": -18.89492, "ci_lower_pp": -19.23656, "ci_upper_pp": -18.55329, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H4", "configuration_a": "price_impact_0.02", "configuration_b": "price_impact_0", "metric": "decision_accuracy", "difference_pp": -60.639, "ci_lower_pp": -63.5357, "ci_upper_pp": -57.7423, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H4", "configuration_a": "price_impact_0.02", "configuration_b": "price_impact_0", "metric": "incorrect_cascade_rate", "difference_pp": -13.116, "ci_lower_pp": -15.15846, "ci_upper_pp": -11.07354, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H4", "configuration_a": "price_impact_0.02", "configuration_b": "price_impact_0", "metric": "information_revelation_rate", "difference_pp": 7.565, "ci_lower_pp": 7.21626, "ci_upper_pp": 7.91374, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H4", "configuration_a": "price_impact_0.02", "configuration_b": "price_impact_0", "metric": "final_mispricing", "difference_pp": -18.14806, "ci_lower_pp": -18.57971, "ci_upper_pp": -17.71641, "p_value": 0.0, "holm_significant_5pct": true},
+    {"hypothesis": "H4", "configuration_a": "price_impact_0.01", "configuration_b": "price_impact_0.005", "metric": "final_mispricing", "difference_pp": -0.45885, "ci_lower_pp": -0.7832, "ci_upper_pp": -0.13451, "p_value": 0.0056, "holm_significant_5pct": false},
+    {"hypothesis": "H4", "configuration_a": "price_impact_0.01", "configuration_b": "price_impact_0.005", "metric": "information_revelation_rate", "difference_pp": -0.982, "ci_lower_pp": -1.44721, "ci_upper_pp": -0.51679, "p_value": 4e-05, "holm_significant_5pct": true},
+    {"hypothesis": "H4", "configuration_a": "price_impact_0.02", "configuration_b": "price_impact_0.01", "metric": "final_mispricing", "difference_pp": 0.74686, "ci_lower_pp": 0.36137, "ci_upper_pp": 1.13236, "p_value": 0.00015, "holm_significant_5pct": true},
+    {"hypothesis": "H4", "configuration_a": "price_impact_0.02", "configuration_b": "price_impact_0.01", "metric": "information_revelation_rate", "difference_pp": -2.611, "ci_lower_pp": -3.04284, "ci_upper_pp": -2.17916, "p_value": 0.0, "holm_significant_5pct": true}
+  ],
+  "risk": [
+    {"experiment": "strategy_comparison", "configuration": "independent", "mean_final_mispricing": 0.1483, "prob_mispricing_above_10pct": 1.0, "prob_loss": 0.0, "var_95": -179.04191, "es_95": -163.50278, "prob_incorrect_cascade": 0.0, "mean_hold_rate": 0.28949, "mean_decision_accuracy": 0.41422},
+    {"experiment": "strategy_comparison", "configuration": "bayesian", "mean_final_mispricing": 0.02589, "prob_mispricing_above_10pct": 0.031, "prob_loss": 0.012, "var_95": -378.45089, "es_95": -91.92263, "prob_incorrect_cascade": 0.202, "mean_hold_rate": 0.53277, "mean_decision_accuracy": 0.79293},
+    {"experiment": "strategy_comparison", "configuration": "herd", "mean_final_mispricing": 0.17836, "prob_mispricing_above_10pct": 1.0, "prob_loss": 0.012, "var_95": -71.62805, "es_95": -29.5807, "prob_incorrect_cascade": 0.305, "mean_hold_rate": 0.40271, "mean_decision_accuracy": 0.32876},
+    {"experiment": "social_influence", "configuration": "alpha_0", "mean_final_mispricing": 0.1483, "prob_mispricing_above_10pct": 1.0, "prob_loss": 0.0, "var_95": -179.04191, "es_95": -163.50278, "prob_incorrect_cascade": 0.0, "mean_hold_rate": 0.28949, "mean_decision_accuracy": 0.41422},
+    {"experiment": "social_influence", "configuration": "alpha_0.25", "mean_final_mispricing": 0.16152, "prob_mispricing_above_10pct": 1.0, "prob_loss": 0.0, "var_95": -143.02642, "es_95": -121.7458, "prob_incorrect_cascade": 0.0, "mean_hold_rate": 0.32256, "mean_decision_accuracy": 0.38493},
+    {"experiment": "social_influence", "configuration": "alpha_0.5", "mean_final_mispricing": 0.17836, "prob_mispricing_above_10pct": 1.0, "prob_loss": 0.012, "var_95": -71.62805, "es_95": -29.5807, "prob_incorrect_cascade": 0.305, "mean_hold_rate": 0.40271, "mean_decision_accuracy": 0.32876},
+    {"experiment": "social_influence", "configuration": "alpha_0.75", "mean_final_mispricing": 0.16775, "prob_mispricing_above_10pct": 0.67, "prob_loss": 0.203, "var_95": 757.96855, "es_95": 757.96855, "prob_incorrect_cascade": 0.305, "mean_hold_rate": 0.57399, "mean_decision_accuracy": 0.26253},
+    {"experiment": "social_influence", "configuration": "alpha_1", "mean_final_mispricing": 0.13449, "prob_mispricing_above_10pct": 0.305, "prob_loss": 0.305, "var_95": 1203.67097, "es_95": 1203.67097, "prob_incorrect_cascade": 0.305, "mean_hold_rate": 0.62904, "mean_decision_accuracy": 0.695},
+    {"experiment": "asymmetric_information", "configuration": "informed_0", "mean_final_mispricing": 0.02589, "prob_mispricing_above_10pct": 0.031, "prob_loss": 0.012, "var_95": -378.45089, "es_95": -91.92263, "prob_incorrect_cascade": 0.202, "mean_hold_rate": 0.53277, "mean_decision_accuracy": 0.79293},
+    {"experiment": "asymmetric_information", "configuration": "informed_0.1", "mean_final_mispricing": 0.02092, "prob_mispricing_above_10pct": 0.011, "prob_loss": 0.005, "var_95": -381.09981, "es_95": -220.76231, "prob_incorrect_cascade": 0.169, "mean_hold_rate": 0.57397, "mean_decision_accuracy": 0.94796},
+    {"experiment": "asymmetric_information", "configuration": "informed_0.25", "mean_final_mispricing": 0.01856, "prob_mispricing_above_10pct": 0.003, "prob_loss": 0.001, "var_95": -381.09981, "es_95": -353.49296, "prob_incorrect_cascade": 0.128, "mean_hold_rate": 0.59385, "mean_decision_accuracy": 0.97364},
+    {"experiment": "asymmetric_information", "configuration": "informed_0.5", "mean_final_mispricing": 0.01796, "prob_mispricing_above_10pct": 0.0, "prob_loss": 0.0, "var_95": -381.09981, "es_95": -381.03953, "prob_incorrect_cascade": 0.082, "mean_hold_rate": 0.6055, "mean_decision_accuracy": 0.98294},
+    {"experiment": "asymmetric_information", "configuration": "informed_0.75", "mean_final_mispricing": 0.01809, "prob_mispricing_above_10pct": 0.001, "prob_loss": 0.001, "var_95": -381.09981, "es_95": -349.40439, "prob_incorrect_cascade": 0.055, "mean_hold_rate": 0.61093, "mean_decision_accuracy": 0.9859},
+    {"experiment": "asymmetric_information", "configuration": "informed_1", "mean_final_mispricing": 0.01777, "prob_mispricing_above_10pct": 0.0, "prob_loss": 0.0, "var_95": -381.09981, "es_95": -381.09981, "prob_incorrect_cascade": 0.018, "mean_hold_rate": 0.61521, "mean_decision_accuracy": 0.98859},
+    {"experiment": "market_liquidity", "configuration": "price_impact_0", "mean_final_mispricing": 0.21025, "prob_mispricing_above_10pct": 1.0, "prob_loss": 0.141, "var_95": 2000.0, "es_95": 2000.0, "prob_incorrect_cascade": 0.141, "mean_hold_rate": 0.00686, "mean_decision_accuracy": 0.85025},
+    {"experiment": "market_liquidity", "configuration": "price_impact_0.001", "mean_final_mispricing": 0.13327, "prob_mispricing_above_10pct": 0.611, "prob_loss": 0.141, "var_95": 2361.72399, "es_95": 2462.44873, "prob_incorrect_cascade": 0.177, "mean_hold_rate": 0.01227, "mean_decision_accuracy": 0.86257},
+    {"experiment": "market_liquidity", "configuration": "price_impact_0.005", "mean_final_mispricing": 0.02589, "prob_mispricing_above_10pct": 0.031, "prob_loss": 0.012, "var_95": -378.45089, "es_95": -91.92263, "prob_incorrect_cascade": 0.202, "mean_hold_rate": 0.53277, "mean_decision_accuracy": 0.79293},
+    {"experiment": "market_liquidity", "configuration": "price_impact_0.01", "mean_final_mispricing": 0.0213, "prob_mispricing_above_10pct": 0.011, "prob_loss": 0.009, "var_95": -193.55237, "es_95": -65.84368, "prob_incorrect_cascade": 0.207, "mean_hold_rate": 0.74645, "mean_decision_accuracy": 0.60928},
+    {"experiment": "market_liquidity", "configuration": "price_impact_0.02", "mean_final_mispricing": 0.02877, "prob_mispricing_above_10pct": 0.024, "prob_loss": 0.024, "var_95": -101.09227, "es_95": 66.46646, "prob_incorrect_cascade": 0.185, "mean_hold_rate": 0.86588, "mean_decision_accuracy": 0.24386}
+  ],
+  "rob": [
+    {"experiment": "signal_quality", "strategy": "independent", "parameter_value": 0.55, "decision_accuracy": 0.0, "trade_accuracy": null, "hold_rate": 1.0, "cascade_rate": 0.0, "incorrect_cascade_rate": 0.0, "information_revelation_rate": 0.0, "final_mispricing": 0.209, "total_profit_loss": 0.0, "belief_in_true_state": 0.5},
+    {"experiment": "signal_quality", "strategy": "bayesian", "parameter_value": 0.55, "decision_accuracy": 0.0, "trade_accuracy": null, "hold_rate": 1.0, "cascade_rate": 0.0, "incorrect_cascade_rate": 0.0, "information_revelation_rate": 0.0, "final_mispricing": 0.209, "total_profit_loss": 0.0, "belief_in_true_state": 0.5},
+    {"experiment": "signal_quality", "strategy": "herd", "parameter_value": 0.55, "decision_accuracy": 0.0, "trade_accuracy": null, "hold_rate": 1.0, "cascade_rate": 0.0, "incorrect_cascade_rate": 0.0, "information_revelation_rate": 0.0, "final_mispricing": 0.209, "total_profit_loss": 0.0, "belief_in_true_state": 0.5},
+    {"experiment": "signal_quality", "strategy": "independent", "parameter_value": 0.6, "decision_accuracy": 0.41966, "trade_accuracy": 0.51721, "hold_rate": 0.18784, "cascade_rate": 0.0, "incorrect_cascade_rate": 0.0, "information_revelation_rate": 1.0, "final_mispricing": 0.19433, "total_profit_loss": 71.63891, "belief_in_true_state": 0.95861},
+    {"experiment": "signal_quality", "strategy": "bayesian", "parameter_value": 0.6, "decision_accuracy": 0.39166, "trade_accuracy": 0.8025, "hold_rate": 0.48204, "cascade_rate": 0.30414, "incorrect_cascade_rate": 0.06286, "information_revelation_rate": 0.3126, "final_mispricing": 0.07144, "total_profit_loss": 289.06856, "belief_in_true_state": 0.85668},
+    {"experiment": "signal_quality", "strategy": "herd", "parameter_value": 0.6, "decision_accuracy": 0.18954, "trade_accuracy": 0.53212, "hold_rate": 0.63328, "cascade_rate": 0.11496, "incorrect_cascade_rate": 0.04916, "information_revelation_rate": 0.51332, "final_mispricing": 0.21297, "total_profit_loss": -13.29442, "belief_in_true_state": 0.82665},
+    {"experiment": "signal_quality", "strategy": "independent", "parameter_value": 0.7, "decision_accuracy": 0.41476, "trade_accuracy": 0.5845, "hold_rate": 0.28844, "cascade_rate": 0.0, "incorrect_cascade_rate": 0.0, "information_revelation_rate": 1.0, "final_mispricing": 0.14736, "total_profit_loss": 218.60201, "belief_in_true_state": 0.99993},
+    {"experiment": "signal_quality", "strategy": "bayesian", "parameter_value": 0.7, "decision_accuracy": 0.79886, "trade_accuracy": 0.92584, "hold_rate": 0.54192, "cascade_rate": 0.34494, "incorrect_cascade_rate": 0.03228, "information_revelation_rate": 0.14134, "final_mispricing": 0.02618, "total_profit_loss": 393.47535, "belief_in_true_state": 0.97751},
+    {"experiment": "signal_quality", "strategy": "herd", "parameter_value": 0.7, "decision_accuracy": 0.33152, "trade_accuracy": 0.55239, "hold_rate": 0.3961, "cascade_rate": 0.07486, "incorrect_cascade_rate": 0.02464, "information_revelation_rate": 0.92514, "final_mispricing": 0.1779, "total_profit_loss": 123.75384, "belief_in_true_state": 0.99993},
+    {"experiment": "signal_quality", "strategy": "independent", "parameter_value": 0.8, "decision_accuracy": 0.4013, "trade_accuracy": 0.67182, "hold_rate": 0.39984, "cascade_rate": 0.0, "incorrect_cascade_rate": 0.0, "information_revelation_rate": 1.0, "final_mispricing": 0.10343, "total_profit_loss": 317.47142, "belief_in_true_state": 1.0},
+    {"experiment": "signal_quality", "strategy": "bayesian", "parameter_value": 0.8, "decision_accuracy": 0.96522, "trade_accuracy": 0.9703, "hold_rate": 0.59612, "cascade_rate": 0.33954, "incorrect_cascade_rate": 0.01346, "information_revelation_rate": 0.0764, "final_mispricing": 0.02053, "total_profit_loss": 401.49665, "belief_in_true_state": 0.99369},
+    {"experiment": "signal_quality", "strategy": "herd", "parameter_value": 0.8, "decision_accuracy": 0.32188, "trade_accuracy": 0.64097, "hold_rate": 0.49406, "cascade_rate": 0.03498, "incorrect_cascade_rate": 0.00744, "information_revelation_rate": 0.96502, "final_mispricing": 0.13686, "total_profit_loss": 239.07639, "belief_in_true_state": 1.0},
+    {"experiment": "signal_quality", "strategy": "independent", "parameter_value": 0.9, "decision_accuracy": 0.3846, "trade_accuracy": 0.79722, "hold_rate": 0.51506, "cascade_rate": 0.0, "incorrect_cascade_rate": 0.0, "information_revelation_rate": 1.0, "final_mispricing": 0.06148, "total_profit_loss": 379.29036, "belief_in_true_state": 1.0},
+    {"experiment": "signal_quality", "strategy": "bayesian", "parameter_value": 0.9, "decision_accuracy": 0.98908, "trade_accuracy": 0.99132, "hold_rate": 0.6168, "cascade_rate": 0.33872, "incorrect_cascade_rate": 0.00452, "information_revelation_rate": 0.04912, "final_mispricing": 0.01775, "total_profit_loss": 409.47394, "belief_in_true_state": 0.99974},
+    {"experiment": "signal_quality", "strategy": "herd", "parameter_value": 0.9, "decision_accuracy": 0.32186, "trade_accuracy": 0.76209, "hold_rate": 0.58592, "cascade_rate": 0.0, "incorrect_cascade_rate": 0.0, "information_revelation_rate": 1.0, "final_mispricing": 0.08934, "total_profit_loss": 327.76229, "belief_in_true_state": 1.0},
+    {"experiment": "trading_threshold", "strategy": "independent", "parameter_value": 0.0, "decision_accuracy": 0.57644, "trade_accuracy": 0.57644, "hold_rate": 0.0, "cascade_rate": 0.0, "incorrect_cascade_rate": 0.0, "information_revelation_rate": 0.81732, "final_mispricing": 0.1295, "total_profit_loss": 271.94873, "belief_in_true_state": 0.99993},
+    {"experiment": "trading_threshold", "strategy": "bayesian", "parameter_value": 0.0, "decision_accuracy": 0.895, "trade_accuracy": 0.895, "hold_rate": 0.0, "cascade_rate": 0.6119, "incorrect_cascade_rate": 0.04536, "information_revelation_rate": 0.15866, "final_mispricing": 0.01686, "total_profit_loss": 401.52356, "belief_in_true_state": 0.97219},
+    {"experiment": "trading_threshold", "strategy": "herd", "parameter_value": 0.0, "decision_accuracy": 0.54624, "trade_accuracy": 0.54624, "hold_rate": 0.0, "cascade_rate": 0.28722, "incorrect_cascade_rate": 0.21014, "information_revelation_rate": 0.66626, "final_mispricing": 0.16069, "total_profit_loss": 188.09814, "belief_in_true_state": 0.99998},
+    {"experiment": "trading_threshold", "strategy": "independent", "parameter_value": 0.01, "decision_accuracy": 0.43472, "trade_accuracy": 0.59598, "hold_rate": 0.26848, "cascade_rate": 0.0, "incorrect_cascade_rate": 0.0, "information_revelation_rate": 1.0, "final_mispricing": 0.13707, "total_profit_loss": 246.26985, "belief_in_true_state": 0.99993},
+    {"experiment": "trading_threshold", "strategy": "bayesian", "parameter_value": 0.01, "decision_accuracy": 0.89668, "trade_accuracy": 0.91241, "hold_rate": 0.49388, "cascade_rate": 0.37616, "incorrect_cascade_rate": 0.03786, "information_revelation_rate": 0.15076, "final_mispricing": 0.0169, "total_profit_loss": 398.47612, "belief_in_true_state": 0.97808},
+    {"experiment": "trading_threshold", "strategy": "herd", "parameter_value": 0.01, "decision_accuracy": 0.37436, "trade_accuracy": 0.56893, "hold_rate": 0.33718, "cascade_rate": 0.09486, "incorrect_cascade_rate": 0.03124, "information_revelation_rate": 0.90514, "final_mispricing": 0.16396, "total_profit_loss": 169.03821, "belief_in_true_state": 0.99969},
+    {"experiment": "trading_threshold", "strategy": "independent", "parameter_value": 0.02, "decision_accuracy": 0.41476, "trade_accuracy": 0.5845, "hold_rate": 0.28844, "cascade_rate": 0.0, "incorrect_cascade_rate": 0.0, "information_revelation_rate": 1.0, "final_mispricing": 0.14736, "total_profit_loss": 218.60201, "belief_in_true_state": 0.99993},
+    {"experiment": "trading_threshold", "strategy": "bayesian", "parameter_value": 0.02, "decision_accuracy": 0.79886, "trade_accuracy": 0.92584, "hold_rate": 0.54192, "cascade_rate": 0.34494, "incorrect_cascade_rate": 0.03228, "information_revelation_rate": 0.14134, "final_mispricing": 0.02618, "total_profit_loss": 393.47535, "belief_in_true_state": 0.97751},
+    {"experiment": "trading_threshold", "strategy": "herd", "parameter_value": 0.02, "decision_accuracy": 0.33152, "trade_accuracy": 0.55239, "hold_rate": 0.3961, "cascade_rate": 0.07486, "incorrect_cascade_rate": 0.02464, "information_revelation_rate": 0.92514, "final_mispricing": 0.1779, "total_profit_loss": 123.75384, "belief_in_true_state": 0.99993},
+    {"experiment": "trading_threshold", "strategy": "independent", "parameter_value": 0.03, "decision_accuracy": 0.3948, "trade_accuracy": 0.57235, "hold_rate": 0.30842, "cascade_rate": 0.0, "incorrect_cascade_rate": 0.0, "information_revelation_rate": 1.0, "final_mispricing": 0.15765, "total_profit_loss": 188.9776, "belief_in_true_state": 0.99993},
+    {"experiment": "trading_threshold", "strategy": "bayesian", "parameter_value": 0.03, "decision_accuracy": 0.75728, "trade_accuracy": 0.92147, "hold_rate": 0.5713, "cascade_rate": 0.32292, "incorrect_cascade_rate": 0.03104, "information_revelation_rate": 0.14122, "final_mispricing": 0.03737, "total_profit_loss": 377.60876, "belief_in_true_state": 0.96862},
+    {"experiment": "trading_threshold", "strategy": "herd", "parameter_value": 0.03, "decision_accuracy": 0.27966, "trade_accuracy": 0.53306, "hold_rate": 0.47324, "cascade_rate": 0.05486, "incorrect_cascade_rate": 0.01804, "information_revelation_rate": 0.94514, "final_mispricing": 0.19175, "total_profit_loss": 74.914, "belief_in_true_state": 0.99969},
+    {"experiment": "trading_threshold", "strategy": "independent", "parameter_value": 0.05, "decision_accuracy": 0.35476, "trade_accuracy": 0.5457, "hold_rate": 0.34856, "cascade_rate": 0.0, "incorrect_cascade_rate": 0.0, "information_revelation_rate": 1.0, "final_mispricing": 0.17831, "total_profit_loss": 123.64557, "belief_in_true_state": 0.99993},
+    {"experiment": "trading_threshold", "strategy": "bayesian", "parameter_value": 0.05, "decision_accuracy": 0.73152, "trade_accuracy": 0.92929, "hold_rate": 0.64836, "cascade_rate": 0.25504, "incorrect_cascade_rate": 0.01964, "information_revelation_rate": 0.14058, "final_mispricing": 0.05938, "total_profit_loss": 356.13043, "belief_in_true_state": 0.95809},
+    {"experiment": "trading_threshold", "strategy": "herd", "parameter_value": 0.05, "decision_accuracy": 0.12386, "trade_accuracy": 0.67, "hold_rate": 0.81542, "cascade_rate": 0.01486, "incorrect_cascade_rate": 0.00484, "information_revelation_rate": 0.33778, "final_mispricing": 0.17625, "total_profit_loss": 45.64136, "belief_in_true_state": 0.9855},
+    {"experiment": "market_size", "strategy": "independent", "parameter_value": 25.0, "decision_accuracy": 0.66184, "trade_accuracy": 0.68586, "hold_rate": 0.03056, "cascade_rate": 0.0, "incorrect_cascade_rate": 0.0, "information_revelation_rate": 1.0, "final_mispricing": 0.16288, "total_profit_loss": 160.48798, "belief_in_true_state": 0.97068},
+    {"experiment": "market_size", "strategy": "bayesian", "parameter_value": 25.0, "decision_accuracy": 0.78776, "trade_accuracy": 0.83193, "hold_rate": 0.05576, "cascade_rate": 0.75008, "incorrect_cascade_rate": 0.11128, "information_revelation_rate": 0.24992, "final_mispricing": 0.12692, "total_profit_loss": 207.87961, "belief_in_true_state": 0.81858},
+    {"experiment": "market_size", "strategy": "herd", "parameter_value": 25.0, "decision_accuracy": 0.53384, "trade_accuracy": 0.62509, "hold_rate": 0.24576, "cascade_rate": 0.30056, "incorrect_cascade_rate": 0.09912, "information_revelation_rate": 0.69944, "final_mispricing": 0.1682, "total_profit_loss": 89.54103, "belief_in_true_state": 0.93066},
+    {"experiment": "market_size", "strategy": "independent", "parameter_value": 50.0, "decision_accuracy": 0.53236, "trade_accuracy": 0.64169, "hold_rate": 0.16536, "cascade_rate": 0.0, "incorrect_cascade_rate": 0.0, "information_revelation_rate": 1.0, "final_mispricing": 0.14899, "total_profit_loss": 206.62605, "belief_in_true_state": 0.99727},
+    {"experiment": "market_size", "strategy": "bayesian", "parameter_value": 50.0, "decision_accuracy": 0.81392, "trade_accuracy": 0.88807, "hold_rate": 0.2026, "cascade_rate": 0.59748, "incorrect_cascade_rate": 0.06204, "information_revelation_rate": 0.25324, "final_mispricing": 0.0543, "total_profit_loss": 328.99815, "belief_in_true_state": 0.92943},
+    {"experiment": "market_size", "strategy": "herd", "parameter_value": 50.0, "decision_accuracy": 0.37744, "trade_accuracy": 0.58496, "hold_rate": 0.36672, "cascade_rate": 0.14956, "incorrect_cascade_rate": 0.0486, "information_revelation_rate": 0.85044, "final_mispricing": 0.1772, "total_profit_loss": 86.39905, "belief_in_true_state": 0.99381},
+    {"experiment": "market_size", "strategy": "independent", "parameter_value": 100.0, "decision_accuracy": 0.41476, "trade_accuracy": 0.5845, "hold_rate": 0.28844, "cascade_rate": 0.0, "incorrect_cascade_rate": 0.0, "information_revelation_rate": 1.0, "final_mispricing": 0.14736, "total_profit_loss": 218.60201, "belief_in_true_state": 0.99993},
+    {"experiment": "market_size", "strategy": "bayesian", "parameter_value": 100.0, "decision_accuracy": 0.79886, "trade_accuracy": 0.92584, "hold_rate": 0.54192, "cascade_rate": 0.34494, "incorrect_cascade_rate": 0.03228, "information_revelation_rate": 0.14134, "final_mispricing": 0.02618, "total_profit_loss": 393.47535, "belief_in_true_state": 0.97751},
+    {"experiment": "market_size", "strategy": "herd", "parameter_value": 100.0, "decision_accuracy": 0.33152, "trade_accuracy": 0.55239, "hold_rate": 0.3961, "cascade_rate": 0.07486, "incorrect_cascade_rate": 0.02464, "information_revelation_rate": 0.92514, "final_mispricing": 0.1779, "total_profit_loss": 123.75384, "belief_in_true_state": 0.99993},
+    {"experiment": "market_size", "strategy": "independent", "parameter_value": 200.0, "decision_accuracy": 0.35899, "trade_accuracy": 0.54473, "hold_rate": 0.34044, "cascade_rate": 0.0, "incorrect_cascade_rate": 0.0, "information_revelation_rate": 1.0, "final_mispricing": 0.14785, "total_profit_loss": 232.14506, "belief_in_true_state": 1.0},
+    {"experiment": "market_size", "strategy": "bayesian", "parameter_value": 200.0, "decision_accuracy": 0.74336, "trade_accuracy": 0.92329, "hold_rate": 0.76108, "cascade_rate": 0.17899, "incorrect_cascade_rate": 0.01879, "information_revelation_rate": 0.07615, "final_mispricing": 0.02413, "total_profit_loss": 391.60883, "belief_in_true_state": 0.97822},
+    {"experiment": "market_size", "strategy": "herd", "parameter_value": 200.0, "decision_accuracy": 0.30722, "trade_accuracy": 0.51962, "hold_rate": 0.40825, "cascade_rate": 0.03753, "incorrect_cascade_rate": 0.00967, "information_revelation_rate": 0.96247, "final_mispricing": 0.18494, "total_profit_loss": 114.74093, "belief_in_true_state": 1.0},
+    {"experiment": "market_size", "strategy": "independent", "parameter_value": 500.0, "decision_accuracy": 0.32398, "trade_accuracy": 0.5191, "hold_rate": 0.37578, "cascade_rate": 0.0, "incorrect_cascade_rate": 0.0, "information_revelation_rate": 1.0, "final_mispricing": 0.14696, "total_profit_loss": 279.78172, "belief_in_true_state": 1.0},
+    {"experiment": "market_size", "strategy": "bayesian", "parameter_value": 500.0, "decision_accuracy": 0.74001, "trade_accuracy": 0.91723, "hold_rate": 0.90036, "cascade_rate": 0.07419, "incorrect_cascade_rate": 0.008, "information_revelation_rate": 0.03216, "final_mispricing": 0.01998, "total_profit_loss": 409.15451, "belief_in_true_state": 0.99022},
+    {"experiment": "market_size", "strategy": "herd", "parameter_value": 500.0, "decision_accuracy": 0.30318, "trade_accuracy": 0.50734, "hold_rate": 0.40235, "cascade_rate": 0.01496, "incorrect_cascade_rate": 0.00444, "information_revelation_rate": 0.98504, "final_mispricing": 0.18624, "total_profit_loss": 156.83157, "belief_in_true_state": 1.0},
+    {"experiment": "information_heterogeneity", "strategy": "bayesian", "parameter_value": 0.0, "decision_accuracy": 0.79886, "trade_accuracy": 0.92584, "hold_rate": 0.54192, "cascade_rate": 0.34494, "incorrect_cascade_rate": 0.03228, "information_revelation_rate": 0.14134, "final_mispricing": 0.02618, "total_profit_loss": 393.47535, "belief_in_true_state": 0.97751},
+    {"experiment": "information_heterogeneity", "strategy": "bayesian", "parameter_value": 0.1, "decision_accuracy": 0.96246, "trade_accuracy": 0.95818, "hold_rate": 0.58654, "cascade_rate": 0.35576, "incorrect_cascade_rate": 0.01392, "information_revelation_rate": 0.06552, "final_mispricing": 0.01925, "total_profit_loss": 403.59541, "belief_in_true_state": 0.99413},
+    {"experiment": "information_heterogeneity", "strategy": "bayesian", "parameter_value": 0.12247, "decision_accuracy": 0.9619, "trade_accuracy": 0.96011, "hold_rate": 0.58386, "cascade_rate": 0.3502, "incorrect_cascade_rate": 0.01344, "information_revelation_rate": 0.07424, "final_mispricing": 0.01845, "total_profit_loss": 409.29776, "belief_in_true_state": 0.99789},
+    {"experiment": "information_heterogeneity", "strategy": "bayesian", "parameter_value": 0.15, "decision_accuracy": 0.96108, "trade_accuracy": 0.97693, "hold_rate": 0.6033, "cascade_rate": 0.3439, "incorrect_cascade_rate": 0.00918, "information_revelation_rate": 0.05964, "final_mispricing": 0.01864, "total_profit_loss": 406.37342, "belief_in_true_state": 0.99603}
+  ],
+  "hist": [
+    {"period": "Pre-event", "trading_days": 22, "mean_daily_return": 0.00908, "cumulative_return": 0.13768, "market_cumulative_return": 0.03712, "period_annualized_volatility": 1.29512, "market_annualized_volatility": 0.08577, "maximum_drawdown": -0.24911, "mean_relative_volume": 1.09719, "max_relative_volume": 2.69347, "volume_return_correlation": 0.76368, "mean_vix": 22.37409},
+    {"period": "Event", "trading_days": 19, "mean_daily_return": 0.22162, "cumulative_return": 16.25053, "market_cumulative_return": -0.01114, "period_annualized_volatility": 5.10784, "market_annualized_volatility": 0.17112, "maximum_drawdown": -0.44289, "mean_relative_volume": 2.72522, "max_relative_volume": 13.88227, "volume_return_correlation": 0.30012, "mean_vix": 24.91},
+    {"period": "Post-event", "trading_days": 42, "mean_daily_return": 0.01628, "cumulative_return": -0.41594, "market_cumulative_return": 0.06964, "period_annualized_volatility": 3.94499, "market_annualized_volatility": 0.15386, "maximum_drawdown": -0.8832, "mean_relative_volume": 0.76795, "max_relative_volume": 3.81609, "volume_return_correlation": 0.41909, "mean_vix": 22.43}
+  ],
+  "pf": {
+    "price_impact_0": [100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0],
+    "price_impact_0.001": [100.1, 100.2, 100.3, 100.401, 100.501, 100.602, 100.702, 100.803, 100.904, 101.005, 101.106, 101.207, 101.308, 101.41, 101.511, 101.613, 101.715, 101.816, 101.918, 102.02, 102.122, 102.224, 102.327, 102.429, 102.532, 102.634, 102.737, 102.84, 102.942, 103.045, 103.149, 103.252, 103.355, 103.458, 103.562, 103.666, 103.769, 103.873, 103.977, 104.081, 104.185, 104.289, 104.394, 104.498, 104.603, 104.707, 104.812, 104.917, 105.022, 105.127],
+    "price_impact_0.005": [100.501, 101.005, 101.511, 102.02, 102.532, 103.045, 103.562, 104.081, 104.603, 105.127, 105.654, 106.184, 106.184, 105.654, 105.127, 104.603, 104.081, 103.562, 103.045, 102.532, 102.02, 101.511, 101.005, 100.501, 100.0, 99.501, 99.005, 98.511, 98.02, 97.531, 97.045, 96.561, 96.079, 95.6, 95.123, 94.649, 94.176, 93.707, 93.239, 92.774, 92.312, 91.851, 91.393, 90.937, 90.484, 90.032, 89.583, 89.137, 88.692, 88.25],
+    "price_impact_0.01": [101.005, 102.02, 103.045, 104.081, 105.127, 106.184, 106.184, 105.127, 104.081, 103.045, 102.02, 101.005, 100.0, 99.005, 98.02, 97.045, 96.079, 95.123, 94.176, 93.239, 92.312, 91.393, 90.484, 89.583, 88.692, 87.81, 86.936, 86.071, 85.214, 84.366, 83.527, 82.696, 81.873, 81.058, 81.058, 81.058, 81.058, 81.058, 81.058, 81.058, 81.058, 81.058, 81.058, 81.058, 81.058, 81.058, 81.058, 81.058, 81.058, 81.058],
+    "price_impact_0.02": [102.02, 104.081, 106.184, 106.184, 104.081, 102.02, 100.0, 98.02, 96.079, 94.176, 92.312, 90.484, 88.692, 86.936, 85.214, 83.527, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873, 81.873]
+  }
+};
+;
+      const $ = (id) => document.getElementById(id),
+        css = (v) =>
+          getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+      const pc = (x) => (x == null ? "–" : (x * 100).toFixed(1) + "%"),
+        f3 = (x) => (x == null ? "–" : (+x).toFixed(3));
+      const tabs = [
+        ["overview", "🏁 Overview"],
+        ["play", "🎮 Play"],
+        ["explore", "🔬 Experiments"],
+        ["risk", "🎢 Risk"],
+        ["robust", "🛡️ Robustness"],
+        ["price", "💹 Price feedback"],
+        ["hist", "🚀 Real event"],
+        ["sim", "🧪 Simulator"],
+      ];
+      tabs.forEach(([id, t], i) => {
+        const b = document.createElement("button");
+        b.textContent = t;
+        b.onclick = () => show(id);
+        b.dataset.id = id;
+        $("nav").appendChild(b);
+      });
+      function show(id) {
+        document
+          .querySelectorAll("section")
+          .forEach((s) => s.classList.toggle("on", s.id == id));
+        document
+          .querySelectorAll("nav button")
+          .forEach((b) => b.classList.toggle("on", b.dataset.id == id));
+        location.hash = id;
+        Object.values(charts).forEach((c) => c.resize());
+      }
+      const charts = {};
+      function chart(id, cfg) {
+        if (charts[id]) charts[id].destroy();
+        Chart.defaults.color = css("--mu");
+        Chart.defaults.borderColor = css("--bd");
+        cfg.options = Object.assign(
+          { responsive: true, maintainAspectRatio: false },
+          cfg.options || {},
+        );
+        charts[id] = new Chart($(id), cfg);
+      }
+      const cols = () => [
+        css("--a"),
+        css("--b"),
+        css("--c"),
+        css("--d"),
+        "#d4a017",
+        "#888",
+      ];
+      const nice = (s) => String(s).replace(/_/g, " ");
+      function fill(sel, arr) {
+        $(sel).innerHTML = arr
+          .map((a) => `<option value="${a}">${nice(a)}</option>`)
+          .join("");
+      }
+      function table(el, head, rows) {
+        $(el).innerHTML =
+          "<table><tr>" +
+          head.map((h) => `<th>${h}</th>`).join("") +
+          "</tr>" +
+          rows
+            .map(
+              (r) => "<tr>" + r.map((c) => `<td>${c}</td>`).join("") + "</tr>",
+            )
+            .join("") +
+          "</table>";
+      }
+      // Overview
+      const C = (e, c) =>
+        D.comp.find((r) => r.experiment == e && r.configuration == c);
+      const b = C("strategy_comparison", "bayesian"),
+        i = C("strategy_comparison", "independent"),
+        h = C("strategy_comparison", "herd"),
+        a1 = C("social_influence", "alpha_1"),
+        inf = C("asymmetric_information", "informed_0.25");
+      $("kpis").innerHTML = [
+        [
+          pc(b.decision_accuracy),
+          "Bayesian decision accuracy (vs " +
+            pc(i.decision_accuracy) +
+            " independent)",
+        ],
+        [pc(b.cascade_rate), "Bayesian runs with a cascade"],
+        [
+          pc(inf.decision_accuracy),
+          "Accuracy with 25% informed investors (vs " +
+            pc(b.decision_accuracy) +
+            ")",
+        ],
+        [
+          pc(a1.incorrect_cascade_rate),
+          "Incorrect-cascade rate at full herding (α=1)",
+        ],
+      ]
+        .map(
+          (k) =>
+            `<div class="card kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`,
+        )
+        .join("");
+      const hl = {
+        H1: "Bayesian vs independent/herd",
+        H2: "Social influence α vs 0",
+        H3: "Informed share vs 0",
+        H4: "Price impact vs 0",
+      };
+      table(
+        "score",
+        ["Hyp.", "Comparison", "Metric", "Δ (pp)", "95% CI", "Sig."],
+        D.stats
+          .filter((r) => r.metric == "decision_accuracy")
+          .map((r) => [
+            r.hypothesis,
+            `${nice(r.configuration_a)} vs ${nice(r.configuration_b)}`,
+            "decision accuracy",
+            r.difference_pp.toFixed(1),
+            `[${r.ci_lower_pp.toFixed(1)}, ${r.ci_upper_pp.toFixed(1)}]`,
+            r.holm_significant_5pct
+              ? "<span class=ok>Yes</span>"
+              : "<span class=no>No</span>",
+          ]),
+      );
+      // Explorer
+      const exps = [...new Set(D.comp.map((r) => r.experiment))];
+      fill("ex", exps);
+      const mets = Object.keys(D.comp[0]).filter(
+        (k) => !["experiment", "configuration"].includes(k),
+      );
+      fill("em", mets);
+      function drawEx() {
+        const e = $("ex").value,
+          m = $("em").value,
+          rows = D.comp.filter((r) => r.experiment == e);
+        chart("c1", {
+          type: "bar",
+          data: {
+            labels: rows.map((r) => nice(r.configuration)),
+            datasets: [
+              {
+                label: nice(m),
+                data: rows.map((r) => r[m]),
+                backgroundColor: css("--a"),
+              },
+            ],
+          },
+          options: { plugins: { legend: { display: false } } },
+        });
+        const hh = {
+          strategy_comparison: "H1",
+          social_influence: "H2",
+          asymmetric_information: "H3",
+          market_liquidity: "H4",
+        }[e];
+        table(
+          "st",
+          ["Comparison", "Metric", "Δ (pp)", "95% CI", "p-value", "Holm sig."],
+          D.stats
+            .filter((r) => r.hypothesis == hh)
+            .map((r) => [
+              `${nice(r.configuration_a)} vs ${nice(r.configuration_b)}`,
+              nice(r.metric),
+              r.difference_pp.toFixed(2),
+              `[${r.ci_lower_pp.toFixed(2)}, ${r.ci_upper_pp.toFixed(2)}]`,
+              r.p_value < 1e-4 ? "<0.0001" : r.p_value.toFixed(4),
+              r.holm_significant_5pct
+                ? "<span class=ok>Yes</span>"
+                : "<span class=no>No</span>",
+            ]),
+        );
+      }
+      $("ex").onchange = $("em").onchange = drawEx;
+      // Risk
+      fill("rx", [...new Set(D.risk.map((r) => r.experiment))]);
+      const rm = [
+        "mean_final_mispricing",
+        "prob_mispricing_above_10pct",
+        "prob_loss",
+        "var_95",
+        "es_95",
+        "prob_incorrect_cascade",
+        "mean_hold_rate",
+        "mean_decision_accuracy",
+      ];
+      fill("rm", rm);
+      function drawRisk() {
+        const e = $("rx").value,
+          m = $("rm").value,
+          rows = D.risk.filter((r) => r.experiment == e);
+        chart("c2", {
+          type: "bar",
+          data: {
+            labels: rows.map((r) => nice(r.configuration)),
+            datasets: [
+              {
+                label: nice(m),
+                data: rows.map((r) => r[m]),
+                backgroundColor: css("--b"),
+              },
+            ],
+          },
+          options: { plugins: { legend: { display: false } } },
+        });
+        table(
+          "rt",
+          [
+            "Config",
+            "Mispricing",
+            "P(mispr.>10%)",
+            "P(loss)",
+            "VaR95",
+            "ES95",
+            "P(incorrect cascade)",
+          ],
+          rows.map((r) => [
+            nice(r.configuration),
+            f3(r.mean_final_mispricing),
+            pc(r.prob_mispricing_above_10pct),
+            pc(r.prob_loss),
+            r.var_95.toFixed(0),
+            r.es_95.toFixed(0),
+            pc(r.prob_incorrect_cascade),
+          ]),
+        );
+      }
+      $("rx").onchange = $("rm").onchange = drawRisk;
+      // Robustness
+      const bexps = [...new Set(D.rob.map((r) => r.experiment))];
+      fill("bx", bexps);
+      const bm = [
+        "decision_accuracy",
+        "trade_accuracy",
+        "hold_rate",
+        "cascade_rate",
+        "incorrect_cascade_rate",
+        "information_revelation_rate",
+        "final_mispricing",
+        "total_profit_loss",
+        "belief_in_true_state",
+      ];
+      fill("bm", bm);
+      function drawRob() {
+        const e = $("bx").value,
+          m = $("bm").value,
+          rows = D.rob.filter((r) => r.experiment == e),
+          xs = [...new Set(rows.map((r) => r.parameter_value))].sort(
+            (a, b) => a - b,
+          ),
+          ss = [...new Set(rows.map((r) => r.strategy))],
+          cc = cols();
+        chart("c3", {
+          type: "line",
+          data: {
+            labels: xs,
+            datasets: ss.map((s, k) => ({
+              label: s,
+              borderColor: cc[k],
+              backgroundColor: cc[k],
+              tension: 0.25,
+              spanGaps: true,
+              data: xs.map((x) => {
+                const r = rows.find(
+                  (r) => r.strategy == s && r.parameter_value == x,
+                );
+                return r ? r[m] : null;
+              }),
+            })),
+          },
+          options: {
+            scales: {
+              x: { title: { display: true, text: nice(e) + " parameter" } },
+              y: { title: { display: true, text: nice(m) } },
+            },
+          },
+        });
+      }
+      $("bx").onchange = $("bm").onchange = drawRob;
+      // Price
+      function drawPrice() {
+        const cc = cols(),
+          ks = Object.keys(D.pf);
+        chart("c4", {
+          type: "line",
+          data: {
+            labels: D.pf[ks[0]].map((_, i) => i + 1),
+            datasets: ks.map((k, j) => ({
+              label: nice(k),
+              data: D.pf[k],
+              borderColor: cc[j],
+              pointRadius: 0,
+              borderWidth: 2,
+            })),
+          },
+          options: {
+            scales: {
+              x: { title: { display: true, text: "Trade #" } },
+              y: { title: { display: true, text: "Price" } },
+            },
+          },
+        });
+      }
+      // Historical
+      const hmets = Object.keys(D.hist[0]).filter((k) => k != "period");
+      fill("hm", hmets);
+      function drawHist() {
+        const m = $("hm").value;
+        chart("c5", {
+          type: "bar",
+          data: {
+            labels: D.hist.map((r) => r.period),
+            datasets: [
+              {
+                label: nice(m),
+                data: D.hist.map((r) => r[m]),
+                backgroundColor: [css("--a"), css("--b"), css("--c")],
+              },
+            ],
+          },
+          options: { plugins: { legend: { display: false } } },
+        });
+        table(
+          "ht",
+          [
+            "Period",
+            "Days",
+            "Cum. return",
+            "Market cum.",
+            "Ann. vol",
+            "Max DD",
+            "Rel. volume (mean/max)",
+            "Vol–ret corr.",
+          ],
+          D.hist.map((r) => [
+            r.period,
+            r.trading_days,
+            pc(r.cumulative_return),
+            pc(r.market_cumulative_return),
+            pc(r.period_annualized_volatility),
+            pc(r.maximum_drawdown),
+            r.mean_relative_volume.toFixed(2) +
+              " / " +
+              r.max_relative_volume.toFixed(1),
+            r.volume_return_correlation.toFixed(2),
+          ]),
+        );
+      }
+      $("hm").onchange = drawHist;
+      // Simulator — using the original Python engine through FastAPI
+      const ids = ["n", "p", "i", "a", "m", "ip", "t"];
+      ids.forEach((k) => {
+        $("s_" + k).oninput = () => {
+          $("v_" + k).textContent = (+$("s_" + k).value).toFixed(
+            k === "n" ? 0 : k === "m" || k === "t" ? 3 : 2
+          );
+        };
+      });
+
+      async function sim() {
+        const button = $("run");
+        const status = $("simStatus");
+        const parameters = {
+          strategy: $("s_st").value,
+          n: +$("s_n").value,
+          p: +$("s_p").value,
+          informed_proportion: +$("s_i").value,
+          informed_accuracy: +$("s_ip").value,
+          alpha: +$("s_a").value,
+          price_impact: +$("s_m").value,
+          threshold: +$("s_t").value,
+          initial_price: 100
+        };
+        if (parameters.informed_proportion > 0 && parameters.informed_accuracy <= parameters.p) {
+          status.textContent = "Informed accuracy must exceed regular accuracy.";
+          return;
+        }
+        button.disabled = true;
+        button.textContent = "Running...";
+        status.textContent = "Running Python simulation...";
+        $("seq").innerHTML = "";
+        $("simk").innerHTML = "";
+        try {
+          const response = await fetch("http://127.0.0.1:8000/api/simulate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(parameters)
+          });
+          if (!response.ok) {
+            const error = await response.json().catch(() => ({}));
+            const detail = Array.isArray(error.detail)
+              ? error.detail.map((d) => d.msg).join("; ") : error.detail;
+            throw new Error(detail || `Backend error: ${response.status}`);
+          }
+          const result = await response.json();
+          const { investors, metrics } = result;
+          $("seq").innerHTML = investors.map((investor) => {
+            const action = investor.action === 1 ? "Buy" : investor.action === -1 ? "Sell" : "Hold";
+            const color = investor.action === 1 ? css("--c") : investor.action === -1 ? "#D55E00" : "#84909E";
+            return `<i title="Investor ${investor.investor_id}: ${action}${investor.cascade ? " (cascade)" : ""}" style="height:${investor.correct_decision ? 100 : 45}%;background:${color};opacity:${investor.cascade ? 0.45 : 1}"></i>`;
+          }).join("");
+          const money = (v) => v == null ? "N/A" : new Intl.NumberFormat("en-US", {
+            style: "currency", currency: "USD"
+          }).format(v);
+          const percent = (v) => v == null ? "N/A" : pc(v);
+          const kpis = [
+            [money(metrics.fundamental_value), "Fundamental value"],
+            [money(metrics.final_price), "Final stock price"],
+            [percent(metrics.final_mispricing), "Final mispricing"],
+            [percent(metrics.decision_accuracy), "Decision accuracy"],
+            [percent(metrics.trade_accuracy), "Trade accuracy"],
+            [percent(metrics.cascade_rate), "Cascade participation"],
+            [percent(metrics.incorrect_cascade_rate), "Incorrect cascade participation"],
+            [percent(metrics.information_revelation_rate), "Information revelation"],
+            [money(metrics.total_profit_loss), "Aggregate profit/loss"],
+            [metrics.num_buys, "Buy decisions"],
+            [metrics.num_sells, "Sell decisions"],
+            [metrics.num_holds, "Hold decisions"],
+            [result.parameters.seed, "Simulation seed"]
+          ];
+          $("simk").innerHTML = kpis.map(([value, label]) =>
+            `<div class="card kpi" style="margin:0"><b>${value ?? "N/A"}</b><span>${label}</span></div>`
+          ).join("");
+          status.textContent = `Completed one market with ${investors.length} investors.`;
+          console.log("Simulation results:", result);
+        } catch (error) {
+          console.error(error);
+          status.textContent = error instanceof TypeError
+            ? "Could not connect to Python. Start the FastAPI backend on port 8000 and check the Live Server origin."
+            : `Simulation failed: ${error.message}`;
+        } finally {
+          button.disabled = false;
+          button.textContent = "Run simulation";
+        }
+      }
+      $("run").onclick = sim;
+
+      (function () {
+        const c = $("hero"),
+          x = c.getContext("2d");
+        let W,
+          H,
+          P = [];
+        const rs = () => {
+          W = c.width = c.offsetWidth;
+          H = c.height = c.offsetHeight;
+        };
+        rs();
+        onresize = rs;
+        for (let i = 0; i < 70; i++)
+          P.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vx: Math.random() - 0.5,
+            vy: Math.random() - 0.5,
+            s: Math.random() < 0.5 ? 1 : 0,
+          });
+        (function f() {
+          x.clearRect(0, 0, W, H);
+          let mx = 0,
+            my = 0;
+          P.forEach((p) => {
+            mx += p.x;
+            my += p.y;
+          });
+          mx /= P.length;
+          my /= P.length;
+          P.forEach((p) => {
+            p.vx += (mx - p.x) * 0.00008 + (Math.random() - 0.5) * 0.08;
+            p.vy += (my - p.y) * 0.00008 + (Math.random() - 0.5) * 0.08;
+            p.vx *= 0.98;
+            p.vy *= 0.98;
+            p.x = (p.x + p.vx + W) % W;
+            p.y = (p.y + p.vy + H) % H;
+            x.fillStyle = p.s ? "#7cdedc" : "#a9b3ce";
+            x.beginPath();
+            x.arc(p.x, p.y, 5, 0, 7);
+            x.fill();
+          });
+          requestAnimationFrame(f);
+        })();
+      })();
+      // Game
+      const G = { r: 0, s: 0, k: 0, a: Math.log(0.7 / 0.3) };
+      function round() {
+        const T = Math.random() < 0.5 ? 1 : -1,
+          n = 2 + Math.floor(Math.random() * 7);
+        let pub = 0,
+          acts = [];
+        for (let i = 0; i < n; i++) {
+          const s = Math.random() < 0.7 ? T : -T;
+          let a;
+          if (pub > G.a) a = 1;
+          else if (pub < -G.a) a = -1;
+          else {
+            a = s;
+            pub += s * G.a;
+          }
+          acts.push(a);
+        }
+        G.T = T;
+        G.sig = Math.random() < 0.7 ? T : -T;
+        G.pub = pub;
+        G.acts = acts;
+        $("g_c").innerHTML =
+          acts
+            .map(
+              (a) =>
+                `<span class="chip ${a > 0 ? "buy" : "sell"}">${a > 0 ? "👍 Buy" : "👎 Sell"}</span>`,
+            )
+            .join("") + '<span class="chip you">❓ You</span>';
+        $("g_sig").textContent =
+          "Your private signal says: " + (G.sig > 0 ? "👍 BUY" : "👎 SELL");
+        $("g_m").textContent = "";
+        $("g_r").textContent = G.r + 1;
+        G.lock = false;
+      }
+      function pick(d) {
+        if (G.lock) return;
+        if (G.r >= 10) {
+          G.r = 0;
+          G.s = 0;
+          G.k = 0;
+        }
+        G.lock = true;
+        const ok = d == G.T,
+          crowd = Math.abs(G.pub) > G.a ? (G.pub > 0 ? 1 : -1) : 0;
+        G.s += ok;
+        G.k = ok ? G.k + 1 : 0;
+        let m = ok ? "✅ Correct! " : "❌ Wrong. ";
+        m += "The truth was " + (G.T > 0 ? "👍 buy" : "👎 sell") + ". ";
+        if (crowd && G.sig != crowd)
+          m +=
+            crowd == G.T
+              ? "The crowd had already cascaded and was right, so following it beat your signal. 🐑"
+              : "The crowd had cascaded — onto the WRONG answer. Your gut was right. 💡";
+        else if (crowd)
+          m +=
+            "The crowd was in a cascade, so your signal added no new information to the market. 🐑";
+        else
+          m +=
+            "Not a cascade yet: your signal still moved the crowd’s belief. 🧠";
+        G.r++;
+        $("g_s").textContent = G.s;
+        $("g_k").textContent = G.k;
+        $("g_r").textContent = Math.min(G.r, 10);
+        if (G.r >= 10) {
+          m += ` 🏁 Final: ${G.s}/10 — click Buy/Sell to play again.`;
+          G.lock = false;
+          $("g_m").textContent = m;
+          G.r = 10;
+          return;
+        }
+        $("g_m").textContent = m;
+        setTimeout(round, 2600);
+      }
+      $("g_b").onclick = () => {
+        if (G.r >= 10) {
+          G.r = 0;
+          G.s = 0;
+          G.k = 0;
+          round();
+          return;
+        }
+        pick(1);
+      };
+      $("g_l").onclick = () => {
+        if (G.r >= 10) {
+          G.r = 0;
+          G.s = 0;
+          G.k = 0;
+          round();
+          return;
+        }
+        pick(-1);
+      };
+      round();
+      show(location.hash.slice(1) || "overview");
+      drawEx();
+      drawRisk();
+      drawRob();
+      drawPrice();
+      drawHist();
+      // Run the Python simulation only when requested.
+      matchMedia("(prefers-color-scheme: dark)").addEventListener(
+        "change",
+        () => {
+          drawEx();
+          drawRisk();
+          drawRob();
+          drawPrice();
+          drawHist();
+        },
+      );
+    </script>
+  </body>
+</html>
