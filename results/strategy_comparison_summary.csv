@@ -1,0 +1,4 @@
+strategy,alpha,fundamental_value,market_price,num_investors,signal_accuracy,regular_accuracy,informed_accuracy,num_regular,num_informed,informed_proportion,private_signal_accuracy,num_buys,num_sells,decision_accuracy,regular_decision_accuracy,informed_decision_accuracy,accuracy_improvement,cascade_occurred,first_cascade,cascade_rate,incorrect_cascade_rate,incorrect_cascade_ratio,informative_decisions,information_revelation_rate,total_profit_loss,average_profit_loss,final_public_belief,belief_in_true_state
+independent,0.5,80,100,5,0.7,0.7,0.9,5,0,0.0,0.6,2,3,0.6,0.6,,0.0,False,,0.0,0.0,,5,1.0,20,4.0,0.30000000000000004,0.7
+bayesian,0.5,80,100,5,0.7,0.7,0.9,5,0,0.0,0.6,5,0,0.0,0.0,,-0.6,True,3.0,0.6,0.6,1.0,2,0.4,-100,-20.0,0.8448275862068965,0.15517241379310354
+herd,0.5,80,100,5,0.7,0.7,0.9,5,0,0.0,0.6,5,0,0.0,0.0,,-0.6,True,2.0,0.8,0.8,1.0,1,0.2,-100,-20.0,0.7,0.30000000000000004

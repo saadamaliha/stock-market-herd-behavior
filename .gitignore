@@ -1,0 +1,45 @@
+# virtual environments
+.venv/
+venv/
+env/
+
+# python cache files
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# historical datasets
+/data/
+
+# large simulation results
+/results/monte_carlo/*_results.csv
+/results/robustness/robustness_results.csv
+
+# environment variables and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# IDE settings
+.vscode/
+.idea/
+
+# jupyter notebooks
+.ipynb_checkpoints/
+
+# frontend dependencies and build files
+node_modules/
+dist/
+build/
+
+# operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# temporary files
+*.tmp
+*.log

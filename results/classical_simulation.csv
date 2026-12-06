@@ -1,0 +1,6 @@
+investor_id,strategy,fundamental_value,market_price,signal_accuracy,alpha,private_signal,public_belief,investor_belief,market_sentiment,estimated_value,action,action_if_bullish,action_if_bearish,cascade,correct_decision,incorrect_cascade,profit_loss,public_belief_after
+1,bayesian,80,100,0.7,0.5,1,0.5,0.7,0.5,108.0,1,1,-1,False,False,False,-20,0.7
+2,bayesian,80,100,0.7,0.5,1,0.7,0.8448275862068965,1.0,113.79310344827586,1,1,-1,False,False,False,-20,0.8448275862068965
+3,bayesian,80,100,0.7,0.5,-1,0.8448275862068965,0.7,1.0,108.0,1,1,1,True,False,True,-20,0.8448275862068965
+4,bayesian,80,100,0.7,0.5,-1,0.8448275862068965,0.7,1.0,108.0,1,1,1,True,False,True,-20,0.8448275862068965
+5,bayesian,80,100,0.7,0.5,-1,0.8448275862068965,0.7,1.0,108.0,1,1,1,True,False,True,-20,0.8448275862068965
